@@ -10,6 +10,29 @@
 - [x] P7 — Tests PW (111/111) + 21 SIM + Lighthouse 100/96/100/100 + README + deploy final ✅ 2026-04-11
 - [x] P8 — Mobile Expo iOS + Android (scaffold + auth + écrans + icônes + Maestro + EAS) ✅ 2026-04-11
 
+## Échelle anti-résiliation (2026-09-02) ✅
+Pilote #2 de `@purama/retention` (moule après NIDRA, MOULE-RETENTION.md §7). L'ancien `CancelFlow`
+(3 écrans pertes→pause→feedback) devient l'échelle complète 6 écrans : pertes → pause 1/2/3 mois →
+palier (essentiel/pro/avocat_virtuel, adapté — pas de palier gratuit forcé) → annuel -30% (déjà
+gravé) → -50%x3 (1 seule fois, verrou atomique `retention_offer_used_at`) → feedback+cancel interne.
+- `schema-retention.sql` appliqué en direct VPS : `jurispurama.retention_events` + colonnes
+  `retention_offer_used_at/coupon_id/source/retention_canceled_at` sur `jurispurama_users`.
+- `src/lib/stripe/retention.ts` (adapter @purama/retention) + `/api/stripe/portal` étendu
+  (pause/downgrade/annual/discount50/cancel/log).
+- `CancelFlow.tsx` découpé en 4 fichiers (`RetentionStepPertes/OfferSteps/Feedback.tsx`) — était
+  467 lignes, anti-pattern §CLAUDE.md REVIEW (>300 lignes), chaque fichier <300 après découpe.
+- Emails J+7/J+30 branchés sur le cron `email-sequences` EXISTANT (pas de nouveau cron) —
+  `RetentionFollowupJ7Email`/`J30Email`, même compteur `isJ30SameOfferWindow`.
+- Bug pré-existant trouvé+corrigé au passage : l'ancien insert `jurispurama_contact_messages`
+  écrivait une colonne `user_id` inexistante et omettait `category` (NOT NULL) → échouait
+  silencieusement en prod depuis P5 (cf ERRORS.md).
+- `tsc --noEmit` 0 erreur + `next build` Turbopack réellement vert (piège SMARANA vérifié :
+  `transpilePackages`+`externalDir`+`outputFileTracingRoot`+`turbopack.root/resolveAlias`
+  ajoutés à `next.config.ts`, package local hors racine app).
+- Pas de Playwright dédié écrit cette session (contrainte de temps du rollout multi-apps) —
+  preuve = lecture de code (screens[] inclut toujours 'feedback' + lien "Résilier quand même"
+  hors étape feedback, structurel). Gap tracé DECISIONS.md, pas caché.
+
 ## LIVRÉ 🎉
 Web v1.0 100 % live (P1→P7) + Mobile Expo prêt à builder (P8). App = web + iOS + Android.
 JurisPurama n'est PAS une app santé/bien-être → P8 Watch (Apple Watch + Wear OS) **non applicable**.

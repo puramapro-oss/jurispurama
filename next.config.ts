@@ -1,7 +1,22 @@
 import type { NextConfig } from "next"
+import path from 'node:path'
 
+// @purama/retention est un package local (file:../packages/purama-retention), donc
+// hors du dossier de l'app — Turbopack a besoin de transpilePackages + externalDir +
+// outputFileTracingRoot + turbopack.root + resolveAlias, sinon `Module not found`
+// malgré un tsc propre (piège SMARANA, PIEGES.md 2026-08-23, déjà rencontré sur NIDRA).
 const nextConfig: NextConfig = {
-  transpilePackages: ['@purama/smarana'],
+  transpilePackages: ['@purama/smarana', '@purama/retention'],
+  experimental: {
+    externalDir: true,
+  },
+  outputFileTracingRoot: path.join(__dirname, '..'),
+  turbopack: {
+    root: path.join(__dirname, '..'),
+    resolveAlias: {
+      '@purama/retention': '../packages/purama-retention/src/index.ts',
+    },
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'image.pollinations.ai' },

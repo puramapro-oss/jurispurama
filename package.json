@@ -12,6 +12,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.82.0",
     "@paper-design/shaders-react": "^0.0.76",
+    "@purama/retention": "file:../packages/purama-retention",
     "@purama/smarana": "github:puramapro-oss/purama-smarana#main",
     "@react-email/components": "^1.0.12",
     "@react-pdf/renderer": "^4.4.1",

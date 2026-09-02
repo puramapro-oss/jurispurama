@@ -9,6 +9,7 @@ import Badge from '@/components/ui/Badge'
 import { useAuth } from '@/hooks/useAuth'
 import { formatPrice } from '@/lib/utils'
 import CancelFlow from '@/components/abonnement/CancelFlow'
+import type { RetentionStep } from '@purama/retention'
 
 interface SubscriptionInfo {
   plan: 'free' | 'essentiel' | 'pro' | 'avocat_virtuel'
@@ -18,6 +19,7 @@ interface SubscriptionInfo {
   cancel_at_period_end: boolean
   amount_cents: number
   billing_interval: 'month' | 'year' | null
+  ladder_steps?: RetentionStep[]
 }
 
 export default function SettingsAbonnementPage() {
@@ -43,12 +45,13 @@ export default function SettingsAbonnementPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'pause' }),
       })
-      const data = (await res.json()) as { url?: string; error?: string }
-      if (data.url) {
-        window.location.href = data.url
-      } else if (data.error) {
+      const data = (await res.json()) as { ok?: boolean; message?: string; error?: string }
+      if (data.error) {
         toast.error(data.error)
+        return
       }
+      toast.success(data.message ?? 'Abonnement en pause.')
+      setTimeout(() => window.location.reload(), 1200)
     } catch {
       toast.error('Erreur réseau.')
     } finally {
@@ -223,7 +226,9 @@ export default function SettingsAbonnementPage() {
             plan: info.plan,
             daysActive,
             amount: info.amount_cents,
+            billingInterval: info.billing_interval,
           }}
+          ladderSteps={info.ladder_steps ?? []}
         />
       )}
     </div>

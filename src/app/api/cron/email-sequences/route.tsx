@@ -6,8 +6,11 @@ import {
   Day1TipEmail,
   Day7UpgradeEmail,
   WinbackEmail,
+  RetentionFollowupJ7Email,
+  RetentionFollowupJ30Email,
 } from '@/lib/email/marketing'
 import { APP_DOMAIN } from '@/lib/constants'
+import { isJ30SameOfferWindow } from '@purama/retention'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -176,12 +179,87 @@ export async function GET(request: Request): Promise<Response> {
     )
   }
 
+  // Suivi post-résiliation J+7/J+30 (RETENTION-BRIEF.md §2 dernière ligne) — même cron,
+  // jamais un cron dédié en plus (moule @purama/retention, cf jurispurama/DECISIONS.md).
+  let retentionJ7 = 0
+  let retentionJ30 = 0
+  try {
+    const { data: canceledUsers } = await admin
+      .from('jurispurama_users')
+      .select('id, email, full_name, retention_canceled_at, retention_offer_used_at')
+      .not('retention_canceled_at', 'is', null)
+      .order('retention_canceled_at', { ascending: false })
+      .limit(500)
+
+    for (const raw of (canceledUsers ?? []) as Array<{
+      id: string
+      email: string
+      full_name: string | null
+      retention_canceled_at: string
+      retention_offer_used_at: string | null
+    }>) {
+      if (!raw.email) continue
+      const name = raw.full_name ?? raw.email.split('@')[0] ?? 'toi'
+      const age = daysSince(raw.retention_canceled_at)
+
+      try {
+        if (age === 7 && !(await alreadySent(admin, raw.id, 'retention_followup_j7'))) {
+          const res = await sendEmail({
+            from: FROM_NOTIFS,
+            to: raw.email,
+            subject: 'Ton accès JurisPurama reste actif',
+            // eslint-disable-next-line react-hooks/error-boundaries
+            react: <RetentionFollowupJ7Email userName={name} dashboardUrl={`${BASE_URL}/dashboard`} />,
+          })
+          if (res.ok) {
+            retentionJ7++
+            await markSent(admin, raw.id, 'retention_followup_j7')
+          } else {
+            errors++
+          }
+        }
+
+        if (age === 30 && !(await alreadySent(admin, raw.id, 'retention_followup_j30'))) {
+          const offerAvailable = isJ30SameOfferWindow(
+            raw.retention_offer_used_at ? new Date(raw.retention_offer_used_at) : null
+          )
+          const res = await sendEmail({
+            from: FROM_NOTIFS,
+            to: raw.email,
+            subject: offerAvailable ? '-50% si tu reviens' : 'Reviens quand tu veux',
+            react: (
+              // eslint-disable-next-line react-hooks/error-boundaries
+              <RetentionFollowupJ30Email
+                userName={name}
+                dashboardUrl={`${BASE_URL}/dashboard`}
+                offerAvailable={offerAvailable}
+              />
+            ),
+          })
+          if (res.ok) {
+            retentionJ30++
+            await markSent(admin, raw.id, 'retention_followup_j30')
+          } else {
+            errors++
+          }
+        }
+      } catch {
+        errors++
+      }
+    }
+  } catch {
+    // Ne bloque jamais welcome/tip/upgrade/winback déjà envoyés au-dessus si ce bloc échoue.
+    errors++
+  }
+
   return NextResponse.json({
     ok: true,
     welcome,
     tip,
     upgrade,
     winback,
+    retentionJ7,
+    retentionJ30,
     errors,
   })
 }
