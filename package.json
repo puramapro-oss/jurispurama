@@ -43,7 +43,8 @@
     "sonner": "^2.0.7",
     "stripe": "^22.0.0",
     "tailwind-merge": "^3.5.0",
-    "zod": "^4.3.6"
+    "zod": "^4.3.6",
+    "@purama/entraide": "file:../packages/purama-entraide"
   },
   "overrides": {
     "crypto-js": "^4.2.0",

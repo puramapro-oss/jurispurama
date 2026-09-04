@@ -13,6 +13,7 @@ import {
   FileSignature,
   UserRound,
   CreditCard,
+  Users,
   HelpCircle,
   Shield,
   LogOut,
@@ -23,6 +24,7 @@ const PRIMARY_NAV = [
   { href: '/dossiers', label: 'Mes dossiers', Icon: FolderClosed },
   { href: '/chat', label: 'Nouveau dossier', Icon: MessageSquareText },
   { href: '/documents', label: 'Documents', Icon: FileSignature },
+  { href: '/reseau', label: 'Réseau juridique', Icon: Users },
   { href: '/profil', label: 'Profil juridique', Icon: UserRound },
   { href: '/abonnement', label: 'Abonnement', Icon: CreditCard },
 ] as const
