@@ -10,6 +10,13 @@
 - [x] P7 — Tests PW (111/111) + 21 SIM + Lighthouse 100/96/100/100 + README + deploy final ✅ 2026-04-11
 - [x] P8 — Mobile Expo iOS + Android (scaffold + auth + écrans + icônes + Maestro + EAS) ✅ 2026-04-11
 
+## NIYAMA — décision Tissma D4=A (2026-09-05) ✅ local
+- [x] Mobile limité à la connexion et à la consultation des droits ; aucun checkout, portail Stripe, prix ou lien d'achat.
+- [x] Contrôle dédié `scripts/check-niyama-decisions.mjs`, typecheck mobile et build web verts.
+- [x] Récompense « Avis App Store » supprimée de l'écran Points.
+- [x] Scan lexical NIYAMA vert ; lint ciblé de l'écran Points vert.
+- [ ] Dette hors diff : audit npm high/critical lié notamment à OpenTimestamps réellement utilisé ; remplacement à concevoir et valider séparément.
+
 ## Échelle anti-résiliation (2026-09-02) ✅
 Pilote #2 de `@purama/retention` (moule après NIDRA, MOULE-RETENTION.md §7). L'ancien `CancelFlow`
 (3 écrans pertes→pause→feedback) devient l'échelle complète 6 écrans : pertes → pause 1/2/3 mois →
