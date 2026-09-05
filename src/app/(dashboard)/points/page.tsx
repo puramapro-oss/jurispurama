@@ -42,7 +42,7 @@ const EARN_WAYS = [
   { source: 'Parrainage', points: 200 },
   { source: 'Cadeau quotidien', points: '5–100' },
   { source: 'Partage (max 3/j)', points: 300 },
-  { source: 'Avis App Store', points: 500 },
+  { source: 'Amélioration documentée du service', points: 500 },
   { source: 'Feedback', points: 200 },
   { source: 'Connexion quotidienne', points: 10 },
 ]
