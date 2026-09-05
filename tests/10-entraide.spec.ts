@@ -1,11 +1,16 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('Module entraide — câblage complet', () => {
-  const testEmail = `test-entraide-${Date.now()}@jurispurama.test`
   const testPassword = 'TestEntraide2026!'
 
-  test.beforeEach(async ({ page }) => {
-    // Crée un compte de test (ou se connecte si existe déjà).
+  test.beforeEach(async ({ page }, testInfo) => {
+    const testIdentity = `${testInfo.project.name}-${testInfo.title}-${testInfo.retry}-${Date.now()}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+    const testEmail = `test-entraide-${testIdentity}@jurispurama.test`
+
+    // Crée un compte de test isolé pour ce scénario.
     await page.goto('/signup')
     await page.fill('input#fullName', 'Test Entraide')
     await page.fill('input[type="email"]', testEmail)
@@ -13,15 +18,15 @@ test.describe('Module entraide — câblage complet', () => {
     const submitButton = page.locator('button[type="submit"]').first()
     await submitButton.click()
 
-    // Attend redirection vers dashboard (ou login si compte existe déjà).
-    await page.waitForURL(/\/(dashboard|login)/, { timeout: 10000 }).catch(async () => {
-      // Si déjà existant, tente login.
-      await page.goto('/login')
+    // Une redirection vers /login n'est pas une authentification réussie : dans ce
+    // cas, établir explicitement la session avant de poursuivre le scénario.
+    await page.waitForURL(/\/(dashboard|login)/, { timeout: 10000 })
+    if (new URL(page.url()).pathname.startsWith('/login')) {
       await page.fill('input[type="email"]', testEmail)
       await page.fill('input[type="password"]', testPassword)
       await page.locator('button[type="submit"]').first().click()
       await page.waitForURL(/\/dashboard/, { timeout: 10000 })
-    })
+    }
   })
 
   test('Tab Profil — formulaire fonctionnel', async ({ page }) => {
