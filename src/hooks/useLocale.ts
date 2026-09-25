@@ -40,7 +40,7 @@ export function useLocale(): {
   const setLocale = useCallback((l: Locale) => {
     setLocaleState(l)
     try {
-      localStorage.setItem(STORAGE_KEY, l)
+      try { localStorage.setItem(STORAGE_KEY, l) } catch { /* stockage refusé (navigation privée, quota 0, verrouillage iOS) : ne jamais bloquer l'UI */ }
       document.documentElement.lang = l
     } catch {
       /* storage unavailable */

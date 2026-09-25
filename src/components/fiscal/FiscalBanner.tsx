@@ -49,7 +49,7 @@ export default function FiscalBanner({ totalGains, year }: Props) {
             </Link>
             <button
               onClick={() => {
-                localStorage.setItem(`jurispurama-fiscal-dismissed-${year}`, '1')
+                try { localStorage.setItem(`jurispurama-fiscal-dismissed-${year}`, '1') } catch { /* stockage refusé (navigation privée, quota 0, verrouillage iOS) : ne jamais bloquer l'UI */ }
                 setDismissed(true)
               }}
               className="inline-flex items-center gap-1 rounded-lg bg-white border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-alt)] transition-colors"
