@@ -42,11 +42,7 @@ export function useTheme(): {
 
   const setTheme = useCallback((t: Theme) => {
     setThemeState(t)
-    try {
-      try { localStorage.setItem(STORAGE_KEY, t) } catch { /* stockage refusé (navigation privée, quota 0, verrouillage iOS) : ne jamais bloquer l'UI */ }
-    } catch {
-      /* storage unavailable */
-    }
+    try { localStorage.setItem(STORAGE_KEY, t) } catch { /* stockage refusé (navigation privée, quota 0, verrouillage iOS) : ne jamais bloquer l'UI */ }
     applyTheme(t)
   }, [])
 
