@@ -187,10 +187,10 @@ export default function WalletPage() {
             {withdrawOpen && (
               <div className="mt-4 space-y-4 rounded-xl border border-[var(--border)] bg-white/40 p-4">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-[var(--text-primary)]">
+                  <label className="mb-1 block text-sm font-medium text-[var(--text-primary)]" htmlFor="amount">
                     Montant (€)
                   </label>
-                  <input
+                  <input id="amount"
                     type="number"
                     min={5}
                     max={balance}
@@ -201,10 +201,10 @@ export default function WalletPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-[var(--text-primary)]">
+                  <label className="mb-1 block text-sm font-medium text-[var(--text-primary)]" htmlFor="iban">
                     IBAN
                   </label>
-                  <input
+                  <input id="iban"
                     type="text"
                     value={iban}
                     onChange={(e) => setIban(e.target.value)}

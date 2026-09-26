@@ -190,11 +190,11 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/60">
+      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/60" htmlFor="value">
         {label}
         {required && ' *'}
       </label>
-      <input
+      <input id="value"
         type={type}
         required={required}
         name={name}

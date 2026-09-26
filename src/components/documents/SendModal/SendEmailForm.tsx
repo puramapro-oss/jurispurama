@@ -61,10 +61,10 @@ export default function SendEmailForm({
         onChange={(e) => onSubjectChange(e.target.value)}
       />
       <div>
-        <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+        <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]" htmlFor="bodyMessage">
           Message (facultatif)
         </label>
-        <textarea
+        <textarea id="bodyMessage"
           value={bodyMessage}
           onChange={(e) => onBodyMessageChange(e.target.value)}
           rows={4}
