@@ -12,7 +12,7 @@ import {
 } from '@purama/entraide'
 import type { MissionCollective } from '@purama/entraide'
 
-async function loadMission(id: string): Promise<MissionCollective | null> {
+async function loadMission(id: string): Promise<(MissionCollective & { organizerId: string }) | null> {
   const { data: mission, error } = await createServiceClient()
     .from('missions_collectives')
     .select('*, missions_collectives_participants(user_id)')
@@ -27,6 +27,7 @@ async function loadMission(id: string): Promise<MissionCollective | null> {
     maxParticipants: mission.max_participants,
     participantIds: (mission.missions_collectives_participants ?? []).map((p: { user_id: string }) => p.user_id),
     status: mission.status as MissionCollective['status'],
+    organizerId: mission.organizer_id,
   }
 }
 
@@ -57,6 +58,16 @@ export async function POST(
     const mission = await loadMission(id)
     if (!mission) {
       return NextResponse.json({ error: 'Mission introuvable' }, { status: 404 })
+    }
+
+    // R1 Red Team : start/complete/cancel changent le statut d'une mission
+    // COLLECTIVE pour tout le monde — le package @purama/entraide documente
+    // explicitement (missions.ts:98-100) que c'est à l'app de restreindre ces
+    // actions à l'organisateur (`organizer_id`, cf migration 001_entraide.sql) ;
+    // ce garde manquait, un utilisateur authentifié quelconque (jamais rejoint
+    // la mission) pouvait annuler/démarrer/terminer la mission de n'importe qui.
+    if (['start', 'complete', 'cancel'].includes(action) && mission.organizerId !== user.id) {
+      return NextResponse.json({ error: "Seul l'organisateur peut effectuer cette action" }, { status: 403 })
     }
 
     let result
