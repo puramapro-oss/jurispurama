@@ -29,7 +29,7 @@ export async function GET() {
     admin
       .from('jurispurama_documents')
       .select('id', { count: 'exact', head: true })
-      .eq('deleted_at', null as unknown as string)
+      .is('deleted_at', null)
       .in(
         'case_id',
         (
@@ -47,6 +47,7 @@ export async function GET() {
     admin
       .from('jurispurama_documents')
       .select('id, sent_status')
+      .is('deleted_at', null)
       .in(
         'case_id',
         (
