@@ -64,7 +64,7 @@ export default function MarkAsWonBox({
       </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <input
+          <input aria-label="Ex : 450"
             type="number"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}

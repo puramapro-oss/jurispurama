@@ -95,7 +95,7 @@ export default function DocumentsPage() {
 
       <Card padding="md" className="mb-5">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <input
+          <input aria-label="Rechercher un document…"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

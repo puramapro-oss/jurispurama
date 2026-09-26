@@ -147,7 +147,7 @@ export default function ContactForm() {
         <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/60">
           Message *
         </label>
-        <textarea
+        <textarea aria-label="Décris ta demande en détail..."
           required
           rows={6}
           value={form.message}

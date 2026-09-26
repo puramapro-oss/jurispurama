@@ -61,7 +61,7 @@ export function RetentionStepFeedback({
         ))}
       </div>
       {reason === 'other' && (
-        <textarea
+        <textarea aria-label="Précise (optionnel)…"
           value={reasonDetail}
           onChange={(e) => setReasonDetail(e.target.value)}
           placeholder="Précise (optionnel)…"

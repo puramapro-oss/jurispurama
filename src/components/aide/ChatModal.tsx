@@ -159,21 +159,21 @@ export default function ChatModal({ onClose }: ChatModalProps) {
             <p className="text-xs font-semibold text-[var(--gold)]">
               Formulaire d&apos;escalade — un humain te répondra sous 24h
             </p>
-            <input
+            <input aria-label="Ton nom"
               type="text"
               value={escName}
               onChange={(e) => setEscName(e.target.value)}
               className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white"
               placeholder="Ton nom"
             />
-            <input
+            <input aria-label="Ton email"
               type="email"
               value={escEmail}
               onChange={(e) => setEscEmail(e.target.value)}
               className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white"
               placeholder="Ton email"
             />
-            <textarea
+            <textarea aria-label="Décris ton problème..."
               value={escMsg}
               onChange={(e) => setEscMsg(e.target.value)}
               rows={3}
@@ -202,7 +202,7 @@ export default function ChatModal({ onClose }: ChatModalProps) {
         {!showEscalade && (
           <div className="border-t border-white/10 px-6 py-4">
             <div className="flex gap-2">
-              <input
+              <input aria-label="Pose ta question..."
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
