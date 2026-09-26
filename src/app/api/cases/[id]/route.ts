@@ -66,6 +66,7 @@ export async function GET(
     .from('jurispurama_documents')
     .select('*')
     .eq('case_id', id)
+    .is('deleted_at', null)
     .order('created_at', { ascending: false })
 
   return NextResponse.json({

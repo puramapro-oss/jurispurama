@@ -102,7 +102,8 @@ export async function GET() {
         .eq('status', 'resolu'),
       sb
         .from('jurispurama_documents')
-        .select('id', { count: 'exact', head: true }),
+        .select('id', { count: 'exact', head: true })
+        .is('deleted_at', null),
     ])
 
   // Money saved total
