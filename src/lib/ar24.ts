@@ -70,6 +70,8 @@ async function sendLive(input: AR24SendInput): Promise<AR24SendResult> {
     method: 'POST',
     headers: { Authorization: `Bearer ${AR24_KEY}` },
     body: form,
+    // Timeout after 30s to prevent hanging on legal notification send
+    signal: AbortSignal.timeout(30000),
   })
 
   if (!res.ok) {
@@ -141,6 +143,8 @@ export async function pollStatus(
       `${AR24_BASE}/envois/${encodeURIComponent(trackingNumber)}`,
       {
         headers: { Authorization: `Bearer ${AR24_KEY}` },
+        // Timeout after 10s to prevent hanging on status check
+        signal: AbortSignal.timeout(10000),
       }
     )
     if (!res.ok) return { received: false, received_at: null }

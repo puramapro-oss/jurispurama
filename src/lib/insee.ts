@@ -70,6 +70,8 @@ export async function lookupSiret(
         },
         // Cache 24h côté CDN
         next: { revalidate: 86400 },
+        // Timeout after 10s to prevent hanging
+        signal: AbortSignal.timeout(10000),
       }
     );
 
