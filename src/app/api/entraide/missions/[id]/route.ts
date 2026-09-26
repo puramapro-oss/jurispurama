@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { createServiceClient } from '@/lib/supabase'
-import { persistMissionCollective } from '@/lib/entraide'
+import { persistMissionCollective, removeMissionParticipant } from '@/lib/entraide'
 import {
   joinMission,
   leaveMission,
@@ -88,6 +88,11 @@ export async function POST(
     }
 
     await persistMissionCollective(result.mission)
+    // persistMissionCollective() est insert-only (upsert idempotent) — le retrait
+    // effectif du participant sur "leave" doit être fait explicitement.
+    if (action === 'leave') {
+      await removeMissionParticipant(id, user.id)
+    }
 
     return NextResponse.json({ mission: result.mission })
   } catch (err) {
