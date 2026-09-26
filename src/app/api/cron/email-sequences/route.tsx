@@ -18,7 +18,11 @@ export const maxDuration = 60
 
 function authorize(request: Request): boolean {
   const secret = process.env.CRON_SECRET
-  if (!secret) return true // dev mode — allow
+  // R1 Red Team : CRON_SECRET absent = jamais autoriser (fail-closed). L'ancien
+  // `return true // dev mode` ouvrait ce cron (déclenche des emails marketing réels
+  // à TOUS les users — winback/relance J7/J30) à n'importe quel appelant anonyme
+  // si la variable d'env était simplement absente en production.
+  if (!secret) return false
   const auth = request.headers.get('authorization') ?? ''
   return auth === `Bearer ${secret}`
 }

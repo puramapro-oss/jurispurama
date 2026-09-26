@@ -42,11 +42,19 @@ export async function GET(req: NextRequest) {
   const secret = req.nextUrl.searchParams.get('secret')
   const expected = process.env.CRON_SECRET
 
+  // R1 Red Team : CRON_SECRET absent = jamais autoriser (fail-closed). L'ancien fallback
+  // `x-vercel-cron === '1'` était falsifiable par n'importe qui (simple header statique,
+  // aucune valeur secrète) et permettait de déclencher ce cron fiscal sans authentification.
+  if (!expected) {
+    return NextResponse.json(
+      { error: 'Cron non configuré (CRON_SECRET absent).' },
+      { status: 503 }
+    )
+  }
+
   const ok =
     (authHeader && authHeader === `Bearer ${expected}`) ||
-    (secret && secret === expected) ||
-    // Vercel Cron includes a trusted header
-    req.headers.get('x-vercel-cron') === '1'
+    (secret && secret === expected)
 
   if (!ok) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
