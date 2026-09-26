@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import type Stripe from 'stripe'
 import { getStripe } from '@/lib/stripe'
+import { createServiceClient } from '@/lib/supabase'
+import { claimStripeEvent } from '@/lib/webhook-idempotency'
 import {
   handleCheckoutCompleted,
   handleSubscriptionCreatedOrUpdated,
@@ -50,6 +52,15 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  // Stripe livre en "at-least-once" : un même event.id peut être rejoué (retry
+  // réseau, timeout, replay manuel). Sans garde, les crédits wallet/commission
+  // ci-dessous sont additifs et se rejouent à chaque livraison dupliquée.
+  const claimService = createServiceClient()
+  const claimed = await claimStripeEvent(claimService, event.id, event.type)
+  if (!claimed) {
+    return NextResponse.json({ received: true, duplicate: true }, { status: 200 })
+  }
+
   try {
     switch (event.type) {
       case 'checkout.session.completed': {
@@ -92,8 +103,17 @@ export async function POST(req: NextRequest) {
       default:
         break
     }
-  } catch {
-    // Never throw — Stripe would retry infinitely and we want idempotency
+  } catch (err) {
+    // L'idempotence réelle vient du claim ci-dessus (event.id), pas d'un 200
+    // forcé : un 200 ici ferait croire à Stripe qu'un event potentiellement
+    // partiellement traité (crédit échoué en cours de route) est terminé,
+    // alors qu'il faut au contraire pouvoir le retenter (5xx = retry standard).
+    console.error('[stripe/webhook] Event handling error, event potentiellement partiel', {
+      eventId: event.id,
+      eventType: event.type,
+      err,
+    })
+    return NextResponse.json({ error: 'webhook_processing_failed' }, { status: 500 })
   }
 
   return NextResponse.json({ received: true }, { status: 200 })
