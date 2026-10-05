@@ -11,6 +11,8 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, error, hint, id, ...props }, ref) => {
+    const hintId = id && hint ? `${id}-hint` : undefined
+    const errorId = id && error ? `${id}-error` : undefined
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
@@ -24,6 +26,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={errorId ?? hintId}
           className={cn(
             'w-full rounded-xl border bg-white/90 px-4 py-3 text-[var(--text-primary)] outline-none transition-all placeholder:text-[var(--text-muted)]',
             'focus:border-[var(--justice)] focus:ring-2 focus:ring-[var(--justice)]/20',
@@ -33,9 +37,15 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {hint && !error && (
-          <p className="text-xs text-[var(--text-muted)]">{hint}</p>
+          <p id={hintId} className="text-xs text-[var(--text-muted)]">
+            {hint}
+          </p>
         )}
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && (
+          <p id={errorId} role="alert" className="text-xs text-red-600">
+            {error}
+          </p>
+        )}
       </div>
     )
   }

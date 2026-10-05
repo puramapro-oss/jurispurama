@@ -20,7 +20,7 @@ interface WalletTx {
 interface Withdrawal {
   id: string
   amount: number
-  iban: string
+  iban_last4: string | null
   status: 'pending' | 'processing' | 'completed' | 'rejected'
   requested_at: string
   processed_at: string | null
@@ -44,18 +44,22 @@ export default function WalletPage() {
   const { profile: _profile } = useAuth()
   const [data, setData] = useState<WalletData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [withdrawOpen, setWithdrawOpen] = useState(false)
   const [iban, setIban] = useState('')
   const [amount, setAmount] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   const fetchWallet = useCallback(async () => {
+    setLoading(true)
     try {
       const res = await fetch('/api/wallet')
       if (!res.ok) throw new Error()
       const json = await res.json()
       setData(json)
+      setLoadError(false)
     } catch {
+      setLoadError(true)
       toast.error('Impossible de charger ton wallet.')
     } finally {
       setLoading(false)
@@ -110,6 +114,30 @@ export default function WalletPage() {
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-32 animate-pulse rounded-2xl bg-white/5" />
           ))}
+        </div>
+      </div>
+    )
+  }
+
+  if (loadError && !data) {
+    return (
+      <div className="p-6 lg:p-10">
+        <div className="mx-auto max-w-3xl">
+          <Card padding="lg" className="text-center">
+            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-red-500/10 text-3xl">
+              ⚠️
+            </div>
+            <h2 className="mb-1 font-serif text-xl font-semibold text-[var(--text-primary)]">
+              Impossible de charger ton wallet
+            </h2>
+            <p className="mb-4 text-sm text-[var(--text-secondary)]">
+              Vérifie ta connexion et réessaie. Si le problème persiste,
+              contacte le support.
+            </p>
+            <Button variant="primary" onClick={() => fetchWallet()}>
+              Réessayer
+            </Button>
+          </Card>
         </div>
       </div>
     )

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AIDisclosure from '@/lib/legal/components/AIDisclosure'
 import { APP_NAME } from '@/lib/constants'
 
@@ -9,6 +9,18 @@ interface ChatModalProps {
 }
 
 export default function ChatModal({ onClose }: ChatModalProps) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
   const [messages, setMessages] = useState<
     Array<{ role: 'user' | 'assistant'; content: string }>
   >([])

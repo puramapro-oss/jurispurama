@@ -47,6 +47,19 @@ export default function GenerateDocumentModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, caseType])
 
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [open, onClose])
+
   if (!open) return null
 
   const handleSubmit = async () => {
@@ -63,6 +76,7 @@ export default function GenerateDocumentModal({
       className="fixed inset-0 z-[1000] flex items-end justify-center bg-[#0F172A]/60 backdrop-blur-sm sm:items-center"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="generate-document-title"
       onClick={onClose}
     >
       <div
@@ -71,7 +85,10 @@ export default function GenerateDocumentModal({
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-serif text-xl font-semibold text-[var(--justice)]">
+            <h2
+              id="generate-document-title"
+              className="font-serif text-xl font-semibold text-[var(--justice)]"
+            >
               Générer un document juridique
             </h2>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
