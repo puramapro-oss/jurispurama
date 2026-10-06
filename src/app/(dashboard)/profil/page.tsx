@@ -18,6 +18,7 @@ import {
 } from '@/lib/profile-schema'
 import CircularProgress from '@/components/profil/CircularProgress'
 import ProfileSection from '@/components/profil/ProfileSection'
+import PasswordChangeForm from '@/components/settings/PasswordChangeForm'
 
 type ProfileState = Partial<LegalProfileInput>
 
@@ -213,6 +214,14 @@ export default function ProfilPage() {
           ))}
         </div>
       )}
+
+      {/* Security section */}
+      <Card padding="lg" className="mt-6">
+        <h2 className="mb-4 font-serif text-xl font-semibold text-[var(--justice)]">
+          Sécurité
+        </h2>
+        <PasswordChangeForm />
+      </Card>
     </div>
   )
 }

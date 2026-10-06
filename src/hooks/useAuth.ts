@@ -153,6 +153,14 @@ export function useAuth() {
     [supabase]
   )
 
+  const updatePassword = useCallback(
+    async (password: string) => {
+      const { error } = await supabase.auth.updateUser({ password })
+      return { error }
+    },
+    [supabase]
+  )
+
   return {
     user,
     profile,
@@ -163,6 +171,7 @@ export function useAuth() {
     signInWithGoogle,
     signOut,
     resetPassword,
+    updatePassword,
     isAuthenticated: !!user,
     isSuperAdmin: user?.email === SUPER_ADMIN_EMAIL,
     isAdmin: profile?.role === 'admin' || profile?.role === 'super_admin',
