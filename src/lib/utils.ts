@@ -18,11 +18,14 @@ export function formatNumber(n: number): string {
 }
 
 export function formatDate(date: string | Date): string {
+  if (date == null) return 'Date invalide'
+  const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return 'Date invalide'
   return new Intl.DateTimeFormat('fr-FR', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-  }).format(new Date(date))
+  }).format(d)
 }
 
 export function getGreeting(): string {
